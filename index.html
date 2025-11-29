@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Iniciar Sesión - MarketPro</title>
+    <link rel="stylesheet" href="./css/styles.css">
+</head>
+<body>
+    <div class="login-container">
+        <div class="logo">
+            <h1>MarketPro</h1>
+            <p>Tu plataforma de compra y venta</p>
+        </div>
+        
+        <form class="login-form" id="loginForm">
+            <div class="input-group">
+                <label for="email">Correo electrónico</label>
+                <input type="email" id="email" placeholder="tu@email.com" required>
+            </div>
+            
+            <div class="input-group">
+                <label for="password">Contraseña</label>
+                <input type="password" id="password" placeholder="Ingresa tu contraseña" required>
+            </div>
+            
+            <div class="options">
+                <div class="remember-me">
+                    <input type="checkbox" id="remember">
+                    <label for="remember">Recordarme</label>
+                </div>
+                <a href="#" class="forgot-password">¿Olvidaste tu contraseña?</a>
+            </div>
+            
+            <button type="submit" class="login-button">Iniciar Sesión</button>
+            
+            <div class="divider">
+                <span>O continúa con</span>
+            </div>
+            
+            <div class="social-login">
+                <button type="button" class="social-btn google">
+                    <img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTgiIGhlaWdodD0iMTgiIHZpZXdCb3g9IjAgMCAxOCAxOCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTE2LjUxIDkuMjA0NTVWOS4wOTU0NUg5LjE4VjEwLjc3MjdIMTMuNDk0QzEzLjA5IDEyLjY0MDkgMTEuNDI2IDE0LjA0NTUgOS4xOCAxNC4wNDU1QzYuNDIxIDE0LjA0NTUgNC4xNjIgMTEuNzg2NSA0LjE2MiA5LjAyNzNDNC4xNjIgNi4yNjgwNSA2LjQyMSA0LjAwOTA5IDkuMTggNC4wMDkwOUMxMC42MzYgNC4wMDkwOSAxMS45NjQgNC41NzE4MiAxMi45NjcgNS41MzU0NUwxNC43OTIgMy43MTE4MkMxMy4zMjcgMi4zNDU0NSAxMS4zNTIgMS41IDkuMTggMS41QzUuMDM1IDEuNSAxLjY3IDQuODY1IDEuNjcgOS4wMjczQzEuNjcgMTMuMTg5NSAxLjY3IDE2LjU1NDUgOS4xOCAxNi41NTQ1QzEzLjg0NyAxNi41NTQ1IDE3LjMzIDEzLjQzMTggMTcuMzMgOS4wMjczQzE3LjMzIDguMzQ1NDUgMTcuMjQyIDcuNjgxODIgMTcuMDggNy4wMzYzNkwxNi41MSA5LjIwNDU1WiIgZmlsbD0iIzQyODVGNAoiLz4KPC9zdmc+" alt="Google">
+                    Continuar con Google
+                </button>
+                <button type="button" class="social-btn facebook">
+                    <img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTgiIGhlaWdodD0iMTgiIHZpZXdCb3g9IjAgMCAxOCAxOCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTE2LjUgOUEwLjExIDAuMTEgMCAwMCAxNiA2SDEyVjQuNWMwLS44MjcuNjczLTEuNSAxLjUtMS41SDE0VjBIMTJDNi41MTQgMCA3LjUgMi4wMTQgNy41IDQuNVY2SDRWNkg3LjVWMThIMTBWOUgxNEwxNi41IDlaIiBmaWxsPSIjMTg3N0YyIi8+Cjwvc3ZnPg==" alt="Facebook">
+                    Continuar con Facebook
+                </button>
+            </div>
+            
+            <div class="register-link">
+                <p>¿No tienes cuenta? <a href="register.html">Regístrate aquí</a></p>
+            </div>
+        </form>
+    </div>
+    <script src="./js/script.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('loginForm').addEventListener('submit', function(event) {
+                event.preventDefault();
+                
+                const email = document.getElementById('email').value.trim();
+                const password = document.getElementById('password').value;
+                
+                // Validar email básico
+                if (!email || !password) {
+                    showNotification('Por favor, completa todos los campos', 'error');
+                    return;
+                }
+                
+                // Credenciales de administrador
+                if (email === 'admin@admin.com' && password === 'admin123') {
+                    window.location.href = 'admin.html';
+                    return;
+                }
+                
+                // Verificar si es un usuario normal
+                let users = [];
+                try {
+                    users = JSON.parse(localStorage.getItem('users')) || [];
+                } catch (e) {
+                    console.error('Error al cargar usuarios:', e);
+                    showNotification('Error al verificar credenciales', 'error');
+                    return;
+                }
+                const user = users.find(u => u.email === email && u.password === password);
+                
+                if (user) {
+                    // Guardar usuario actual en sessionStorage
+                    sessionStorage.setItem('currentUser', JSON.stringify(user));
+                    window.location.href = 'marketplace.html';
+                } else {
+                    showNotification('Credenciales incorrectas. Por favor, verifica tu email y contraseña.', 'error');
+                }
+            });
+        });
+    </script>
+</body>
+</html>

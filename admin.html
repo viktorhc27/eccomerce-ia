@@ -1,0 +1,409 @@
+<!-- admin.html (correcciones: corregir src de script a "script.js" en lugar de "scripts.js" para que coincida con el nombre del archivo proporcionado; agregar try-catch en JSON.parse para manejar errores de almacenamiento; agregar validación básica en addNewProduct; asegurar que showNotification esté disponible desde script.js; no cambiar estilos) -->
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel de Administración - MarketPro</title>
+    <link rel="stylesheet" href="./css/admin.css">
+</head>
+<body>
+    <div class="admin-container">
+        <div class="admin-header">
+            <h1>Panel de Administración</h1>
+            <p>Gestión de usuarios y productos</p>
+            <button class="logout-btn" onclick="logout()">Cerrar Sesión</button>
+        </div>
+        
+        <div class="admin-nav">
+            <button class="nav-btn active" onclick="showSection('users')">Usuarios</button>
+            <button class="nav-btn" onclick="showSection('products')">Productos</button>
+            <button class="nav-btn" onclick="showSection('stats')">Estadísticas</button>
+        </div>
+        
+        <!-- Sección de Usuarios -->
+        <div id="users-section" class="section active">
+            <div class="section-header">
+                <h2>Usuarios Registrados</h2>
+                <button class="btn-primary" onclick="exportUsers()">Exportar CSV</button>
+            </div>
+            
+            <div class="stats-container">
+                <div class="stat-card">
+                    <h3>Total de Usuarios</h3>
+                    <p id="totalUsers">0</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Compradores</h3>
+                    <p id="buyerCount">0</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Vendedores</h3>
+                    <p id="sellerCount">0</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Ambos</h3>
+                    <p id="bothCount">0</p>
+                </div>
+            </div>
+            
+            <div class="table-container">
+                <table id="usersTable">
+                    <thead>
+                        <tr>
+                            <th>Nombre</th>
+                            <th>Apellido</th>
+                            <th>Email</th>
+                            <th>Tipo de Usuario</th>
+                            <th>Fecha de Registro</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Los usuarios se cargarán aquí dinámicamente -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <!-- Sección de Productos -->
+        <div id="products-section" class="section">
+            <div class="section-header">
+                <h2>Gestión de Productos</h2>
+                <button class="btn-primary" onclick="showAddProductForm()">Agregar Producto</button>
+            </div>
+            
+            <div class="products-grid" id="adminProductsGrid">
+                <!-- Los productos se cargarán aquí dinámicamente -->
+            </div>
+        </div>
+        
+        <!-- Sección de Estadísticas -->
+        <div id="stats-section" class="section">
+            <div class="section-header">
+                <h2>Estadísticas Generales</h2>
+            </div>
+            
+            <div class="stats-grid">
+                <div class="stat-card-large">
+                    <h3>Productos Totales</h3>
+                    <p id="totalProducts">0</p>
+                </div>
+                <div class="stat-card-large">
+                    <h3>Usuarios Activos</h3>
+                    <p id="activeUsers">0</p>
+                </div>
+                <div class="stat-card-large">
+                    <h3>Ventas Totales</h3>
+                    <p>$<span id="totalSales">0</span></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para agregar producto -->
+    <div id="addProductModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2>Agregar Nuevo Producto</h2>
+            <form id="addProductForm">
+                <div class="form-group">
+                    <label for="productName">Nombre del Producto</label>
+                    <input type="text" id="productName" required>
+                </div>
+                <div class="form-group">
+                    <label for="productPrice">Precio</label>
+                    <input type="number" id="productPrice" step="0.01" required>
+                </div>
+                <div class="form-group">
+                    <label for="productCategory">Categoría</label>
+                    <select id="productCategory" required>
+                        <option value="">Seleccionar categoría</option>
+                        <option value="Tecnología">Tecnología</option>
+                        <option value="Ropa">Ropa</option>
+                        <option value="Hogar">Hogar</option>
+                        <option value="Juguetes">Juguetes</option>
+                        <option value="Libros">Libros</option>
+                        <option value="Deportes">Deportes</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="productDescription">Descripción</label>
+                    <textarea id="productDescription" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="productSeller">Vendedor</label>
+                    <input type="text" id="productSeller" required>
+                </div>
+                <button type="submit" class="btn-primary">Agregar Producto</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="./js/script.js"></script>
+    <script>
+        // Cargar datos al cargar la página
+        document.addEventListener('DOMContentLoaded', function() {
+            loadUsers();
+            loadProductsForAdmin();
+            loadStats();
+            
+            // Configurar modal
+            const modal = document.getElementById('addProductModal');
+            const closeBtn = document.querySelector('.close');
+            
+            closeBtn.onclick = function() {
+                modal.style.display = 'none';
+            }
+            
+            window.onclick = function(event) {
+                if (event.target === modal) {
+                    modal.style.display = 'none';
+                }
+            }
+            
+            // Configurar formulario de producto
+            document.getElementById('addProductForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                addNewProduct();
+            });
+        });
+
+        function showSection(sectionName) {
+            // Ocultar todas las secciones
+            document.querySelectorAll('.section').forEach(section => {
+                section.classList.remove('active');
+            });
+            
+            // Remover active de todos los botones
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // Mostrar sección seleccionada
+            document.getElementById(sectionName + '-section').classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        function loadUsers() {
+            let users = [];
+            try {
+                users = JSON.parse(localStorage.getItem('users')) || [];
+            } catch (e) {
+                console.error('Error al cargar usuarios:', e);
+                showNotification('Error al cargar usuarios', 'error');
+            }
+            const tableBody = document.querySelector('#usersTable tbody');
+            tableBody.innerHTML = '';
+
+            // Actualizar estadísticas
+            document.getElementById('totalUsers').textContent = users.length;
+            document.getElementById('buyerCount').textContent = users.filter(u => u.userType === 'buyer').length;
+            document.getElementById('sellerCount').textContent = users.filter(u => u.userType === 'seller').length;
+            document.getElementById('bothCount').textContent = users.filter(u => u.userType === 'both').length;
+
+            if (users.length === 0) {
+                tableBody.innerHTML = '<tr><td colspan="6" style="text-align: center;">No hay usuarios registrados</td></tr>';
+            } else {
+                users.forEach((user, index) => {
+                    const row = tableBody.insertRow();
+                    row.innerHTML = `
+                        <td>${user.firstname || ''}</td>
+                        <td>${user.lastname || ''}</td>
+                        <td>${user.email || ''}</td>
+                        <td>${getUserTypeText(user.userType)}</td>
+                        <td>${user.registrationDate || 'No disponible'}</td>
+                        <td>
+                            <button class="btn-delete" onclick="deleteUser(${index})">Eliminar</button>
+                        </td>
+                    `;
+                });
+            }
+        }
+
+        function loadProductsForAdmin() {
+            let products = [];
+            try {
+                products = JSON.parse(localStorage.getItem('products')) || [];
+            } catch (e) {
+                console.error('Error al cargar productos:', e);
+                showNotification('Error al cargar productos', 'error');
+            }
+            const productsGrid = document.getElementById('adminProductsGrid');
+            
+            if (products.length === 0) {
+                productsGrid.innerHTML = '<p>No hay productos registrados</p>';
+            } else {
+                productsGrid.innerHTML = products.map(product => `
+                    <div class="admin-product-card">
+                        <div class="product-image">${product.image || '📦'}</div>
+                        <div class="product-info">
+                            <h3>${product.name || ''}</h3>
+                            <p>${product.description || ''}</p>
+                            <p><strong>Precio:</strong> $${product.price || 0}</p>
+                            <p><strong>Categoría:</strong> ${product.category || ''}</p>
+                            <p><strong>Vendedor:</strong> ${product.seller || ''}</p>
+                            <div class="product-actions">
+                                <button class="btn-edit">Editar</button>
+                                <button class="btn-delete" onclick="deleteProduct(${product.id})">Eliminar</button>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function loadStats() {
+            let users = [];
+            let products = [];
+            try {
+                users = JSON.parse(localStorage.getItem('users')) || [];
+                products = JSON.parse(localStorage.getItem('products')) || [];
+            } catch (e) {
+                console.error('Error al cargar estadísticas:', e);
+                showNotification('Error al cargar estadísticas', 'error');
+            }
+            
+            document.getElementById('totalProducts').textContent = products.length;
+            document.getElementById('activeUsers').textContent = users.length;
+            
+            // Calcular ventas totales (simulado)
+            const totalSales = products.reduce((sum, product) => sum + (product.price || 0), 0) * 0.1;
+            document.getElementById('totalSales').textContent = totalSales.toFixed(2);
+        }
+
+        function getUserTypeText(type) {
+            switch (type) {
+                case 'buyer': return 'Comprador';
+                case 'seller': return 'Vendedor';
+                case 'both': return 'Ambos';
+                default: return 'No especificado';
+            }
+        }
+
+        function deleteUser(index) {
+            if (confirm('¿Estás seguro de que quieres eliminar este usuario?')) {
+                let users = [];
+                try {
+                    users = JSON.parse(localStorage.getItem('users')) || [];
+                    users.splice(index, 1);
+                    localStorage.setItem('users', JSON.stringify(users));
+                    loadUsers();
+                    showNotification('Usuario eliminado correctamente', 'success');
+                } catch (e) {
+                    console.error('Error al eliminar usuario:', e);
+                    showNotification('Error al eliminar usuario', 'error');
+                }
+            }
+        }
+
+        function deleteProduct(productId) {
+            if (confirm('¿Estás seguro de que quieres eliminar este producto?')) {
+                let products = [];
+                try {
+                    products = JSON.parse(localStorage.getItem('products')) || [];
+                    products = products.filter(product => product.id !== productId);
+                    localStorage.setItem('products', JSON.stringify(products));
+                    loadProductsForAdmin();
+                    loadStats();
+                    showNotification('Producto eliminado correctamente', 'success');
+                } catch (e) {
+                    console.error('Error al eliminar producto:', e);
+                    showNotification('Error al eliminar producto', 'error');
+                }
+            }
+        }
+
+        function showAddProductForm() {
+            document.getElementById('addProductModal').style.display = 'block';
+        }
+
+        function addNewProduct() {
+            const name = document.getElementById('productName').value.trim();
+            const price = parseFloat(document.getElementById('productPrice').value);
+            const category = document.getElementById('productCategory').value;
+            const description = document.getElementById('productDescription').value.trim();
+            const seller = document.getElementById('productSeller').value.trim();
+            
+            if (!name || isNaN(price) || price <= 0 || !category || !description || !seller) {
+                showNotification('Por favor, completa todos los campos correctamente', 'error');
+                return;
+            }
+            
+            let products = [];
+            try {
+                products = JSON.parse(localStorage.getItem('products')) || [];
+                const newId = products.length > 0 ? Math.max(...products.map(p => p.id)) + 1 : 1;
+                
+                const newProduct = {
+                    id: newId,
+                    name,
+                    price,
+                    category,
+                    description,
+                    seller,
+                    image: getCategoryIcon(category),
+                    rating: 4.5,
+                    reviews: 0
+                };
+                
+                products.push(newProduct);
+                localStorage.setItem('products', JSON.stringify(products));
+                
+                document.getElementById('addProductModal').style.display = 'none';
+                document.getElementById('addProductForm').reset();
+                
+                loadProductsForAdmin();
+                loadStats();
+                showNotification('Producto agregado correctamente', 'success');
+            } catch (e) {
+                console.error('Error al agregar producto:', e);
+                showNotification('Error al agregar producto', 'error');
+            }
+        }
+
+        function getCategoryIcon(category) {
+            const icons = {
+                'Tecnología': '📱',
+                'Ropa': '👕',
+                'Hogar': '🏠',
+                'Juguetes': '🎮',
+                'Libros': '📚',
+                'Deportes': '⚽'
+            };
+            return icons[category] || '📦';
+        }
+
+        function exportUsers() {
+            let users = [];
+            try {
+                users = JSON.parse(localStorage.getItem('users')) || [];
+            } catch (e) {
+                console.error('Error al exportar usuarios:', e);
+                showNotification('Error al exportar usuarios', 'error');
+                return;
+            }
+            let csvContent = "data:text/csv;charset=utf-8,";
+            csvContent += "Nombre,Apellido,Email,Tipo Usuario,Fecha Registro\n";
+            
+            users.forEach(user => {
+                csvContent += `${user.firstname || ''},${user.lastname || ''},${user.email || ''},${getUserTypeText(user.userType)},${user.registrationDate || ''}\n`;
+            });
+            
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", "usuarios_marketpro.csv");
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            
+            showNotification('Archivo CSV exportado correctamente', 'success');
+        }
+
+        function logout() {
+            window.location.href = 'index.html';
+        }
+    </script>
+</body>
+</html>

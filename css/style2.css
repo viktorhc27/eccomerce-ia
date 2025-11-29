@@ -1,0 +1,36 @@
+body {
+    background: #111;
+    color: white;
+    text-align: center;
+    font-family: Arial;
+}
+
+.editor-container {
+    background: #222;
+    width: 800px;
+    margin: auto;
+    padding: 20px;
+    border-radius: 12px;
+}
+
+.btn-row {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin: 15px 0;
+}
+
+button {
+    padding: 8px 12px;
+    border: none;
+    background: #1e88e5;
+    color: white;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+#preview {
+    max-width: 100%;
+    border-radius: 10px;
+    margin-top: 15px;
+}

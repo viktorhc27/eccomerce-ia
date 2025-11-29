@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi Perfil - MarketPro</title>
+    <link rel="stylesheet" href="./css/marketplace.css">
+    <style>
+        .profile-container {
+            padding: 60px 0;
+            background: #f8f9fa;
+            min-height: 70vh;
+        }
+        
+        .profile-header {
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .user-info h2 {
+            margin-bottom: 10px;
+            color: #2c3e50;
+        }
+        
+        .user-info p {
+            color: #7f8c8d;
+            margin: 5px 0;
+        }
+        
+        .section-title {
+            margin: 30px 0 20px;
+            color: #2c3e50;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 10px;
+        }
+        
+        .btn-primary {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+        }
+        
+        .btn-success {
+            background: #2ecc71;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .btn-delete {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-left: 10px;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #7f8c8d;
+        }
+        
+        .empty-state p {
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <div class="logo">
+                <h1>MarketPro</h1>
+            </div>
+            <nav class="nav">
+                <a href="marketplace.html" class="nav-link">Inicio</a>
+                <a href="categories.html" class="nav-link">Categorías</a>
+                <a href="purchases.html" class="nav-link">Mis Compras</a>
+            </nav>
+            <div class="header-actions">
+                <div class="search-bar">
+                    <input type="text" placeholder="Buscar productos...">
+                    <button class="search-btn">Buscar</button>
+                </div>
+                <div class="user-menu dropdown">
+                    <button class="dropdown-btn">Mi Cuenta</button>
+                    <div class="dropdown-content">
+                        <a href="profile.html" class="active">Perfil</a>
+                        <a href="#" id="logoutBtn">Cerrar Sesión</a>
+                    </div>
+                </div>
+                <div class="cart">
+                    <span>🛒</span>
+                    <span class="cart-count">0</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <section class="profile-container">
+        <div class="container">
+            <div class="profile-header">
+                <div class="user-info">
+                    <h2 id="userName">Usuario</h2>
+                    <p id="userEmail">email@ejemplo.com</p>
+                    <p id="userType">Tipo de usuario</p>
+                </div>
+                <a href="add_product.html" class="btn-primary">Agregar Producto</a>
+            </div>
+            
+            <h3 class="section-title">Mis Productos</h3>
+            <div class="products-grid" id="userProductsGrid">
+                <!-- Los productos del usuario se cargarán aquí dinámicamente -->
+            </div>
+            
+            <h3 class="section-title">Mis Ventas</h3>
+            <div id="userSales">
+                <!-- Las ventas del usuario se cargarán aquí dinámicamente -->
+            </div>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <div class="container footer-content">
+            <div class="footer-section">
+                <h3>MarketPro</h3>
+                <p>Tu plataforma de compra y venta favorita</p>
+            </div>
+            <div class="footer-section">
+                <h4>Enlaces Rápidos</h4>
+                <a href="marketplace.html">Inicio</a>
+                <a href="categories.html">Categorías</a>
+                <a href="purchases.html">Mis Compras</a>
+            </div>
+            <div class="footer-section">
+                <h4>Soporte</h4>
+                <a href="#">Centro de Ayuda</a>
+                <a href="#">Contacto</a>
+                <a href="#">Términos y Condiciones</a>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2025 MarketPro. Todos los derechos reservados.</p>
+        </div>
+    </footer>
+
+    <script src="./js/script.js"></script>
+    <script>
+        // Verificar si el usuario está logueado
+        document.addEventListener('DOMContentLoaded', function() {
+            const currentUser = checkAuth(); // De script.js
+            
+            if (!currentUser) {
+                return;
+            }
+            
+            // Configurar logout
+            document.getElementById('logoutBtn').addEventListener('click', function(e) {
+                e.preventDefault();
+                logout(); // De script.js
+            });
+            
+            // Cargar información del usuario
+            loadUserInfo();
+            
+            // Cargar productos del usuario
+            loadUserProducts();
+            
+            // Cargar ventas del usuario
+            loadUserSales();
+        });
+        
+        // Cargar información del usuario
+        function loadUserInfo() {
+            const currentUser = JSON.parse(sessionStorage.getItem('currentUser'));
+            if (currentUser) {
+                document.getElementById('userName').textContent = `${currentUser.firstname} ${currentUser.lastname}`;
+                document.getElementById('userEmail').textContent = currentUser.email;
+                
+                const userTypeText = {
+                    'buyer': 'Comprador',
+                    'seller': 'Vendedor',
+                    'both': 'Comprador y Vendedor'
+                };
+                
+                document.getElementById('userType').textContent = userTypeText[currentUser.userType] || 'Usuario';
+            }
+        }
+        
+        // Cargar productos del usuario
+        function loadUserProducts() {
+            const userProducts = getUserProducts(); // De script.js
+            const userProductsGrid = document.getElementById('userProductsGrid');
+            
+            if (userProducts.length === 0) {
+                userProductsGrid.innerHTML = `
+                    <div class="empty-state">
+                        <p>Aún no has agregado ningún producto</p>
+                        <a href="add_product.html" class="btn-primary">Agregar Primer Producto</a>
+                    </div>
+                `;
+            } else {
+                userProductsGrid.innerHTML = userProducts.map(product => `
+                    <div class="product-card">
+                        <div class="product-image">
+                            ${product.image.startsWith('data:image') ? 
+                                `<img src="${product.image}" alt="${product.name}" style="width:100%; height:200px; object-fit: cover;">` : 
+                                `<div style="font-size: 60px; display: flex; align-items: center; justify-content: center; height: 200px;">${product.image}</div>`}
+                        </div>
+                        <div class="product-info">
+                            <h3 class="product-title">${product.name}</h3>
+                            <p class="product-description">${product.description}</p>
+                            <p class="product-price">$${product.price}</p>
+                            <p class="product-seller">Categoría: ${product.category}</p>
+                            <button class="add-to-cart" onclick="editProduct(${product.id})">Editar</button>
+                            <button class="btn-delete" onclick="deleteProduct(${product.id})">Eliminar</button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+        
+        // Cargar ventas del usuario
+        function loadUserSales() {
+            const purchases = JSON.parse(localStorage.getItem('purchases')) || [];
+            const currentUser = JSON.parse(sessionStorage.getItem('currentUser'));
+            const userProducts = getUserProducts(); // De script.js
+            
+            // Obtener IDs de productos del usuario
+            const userProductIds = userProducts.map(product => product.id);
+            
+            // Filtrar compras que son de productos del usuario
+            const userSales = purchases.filter(purchase => 
+                userProductIds.includes(purchase.productId)
+            );
+            
+            const userSalesContainer = document.getElementById('userSales');
+            
+            if (userSales.length === 0) {
+                userSalesContainer.innerHTML = `
+                    <div class="empty-state">
+                        <p>Aún no tienes ventas</p>
+                    </div>
+                `;
+            } else {
+                userSalesContainer.innerHTML = userSales.map(sale => `
+                    <div class="purchase-card">
+                        <div class="purchase-info">
+                            <h3>${sale.productName}</h3>
+                            <p><strong>Precio de venta:</strong> $${sale.price}</p>
+                            <p><strong>Fecha de venta:</strong> ${sale.purchaseDate}</p>
+                            <p><strong>Comprador:</strong> ${sale.buyerEmail}</p>
+                        </div>
+                        <div class="purchase-status status-completed">
+                            Vendido
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+        
+        // Editar producto (función básica)
+        function editProduct(productId) {
+            showNotification('Función de edición en desarrollo', 'info');
+        }
+        
+        // Eliminar producto
+        function deleteProduct(productId) {
+            if (confirm('¿Estás seguro de que quieres eliminar este producto?')) {
+                let products = JSON.parse(localStorage.getItem('products')) || [];
+                products = products.filter(product => product.id !== productId);
+                localStorage.setItem('products', JSON.stringify(products));
+                
+                // Recargar productos del usuario
+                loadUserProducts();
+                loadUserSales();
+                
+                showNotification('Producto eliminado correctamente', 'success');
+            }
+        }
+    </script>
+</body>
+</html>

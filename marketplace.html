@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Marketplace - MarketPro</title>
+    <link rel="stylesheet" href="./css/marketplace.css">
+</head>
+
+<body>
+    <header class="header">
+        <div class="container">
+            <div class="logo">
+                <h1>MarketPro</h1>
+            </div>
+            <nav class="nav">
+                <a href="marketplace.html" class="nav-link active">Inicio</a>
+                <a href="categories.html" class="nav-link">Categorías</a>
+                <a href="purchases.html" class="nav-link">Mis Compras</a>
+            </nav>
+            <div class="header-actions">
+                <div class="search-bar">
+                    <input type="text" placeholder="Buscar productos...">
+                    <button class="search-btn">Buscar</button>
+                </div>
+                <div class="user-menu dropdown">
+                    <button class="dropdown-btn">Mi Cuenta</button>
+                    <div class="dropdown-content">
+                        <a href="profile.html">Perfil</a>
+                        <a href="#" id="logoutBtn">Cerrar Sesión</a>
+                    </div>
+                </div>
+                <div class="cart">
+                    <span>🛒</span>
+                    <span class="cart-count">0</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <section class="banner">
+        <div class="container">
+            <h2>Bienvenido a MarketPro</h2>
+            <p>Encuentra los mejores productos al mejor precio</p>
+            <button class="cta-button" onclick="window.location.href='categories.html'">Explorar ahora</button>
+        </div>
+    </section>
+
+    <section class="categories">
+        <div class="container">
+            <h2>Categorías</h2>
+            <div class="categories-grid" id="categoriesGrid">
+                <!-- Las categorías se cargarán aquí dinámicamente -->
+            </div>
+        </div>
+    </section>
+
+    <section class="featured-products">
+        <div class="container">
+            <h2>Productos Destacados</h2>
+            <div class="products-grid" id="productsGrid">
+                <!-- Productos cargados dinámicamente -->
+            </div>
+        </div>
+    </section>
+    <section class="ai-recommendations">
+        <div class="container">
+            <h2>Recomendaciones con IA</h2>
+            <p>Escribe qué necesitas y obtén ayuda instantánea:</p>
+
+            <div class="ai-box">
+                <textarea id="aiInput"
+                    placeholder="Ejemplo: Recomiendame un producto para mis llamadas"></textarea>
+
+                <button class="ai-btn" id="aiBtn">Generar Recomendación</button>
+
+                <div id="aiLoading" class="ai-loading" style="display:none;">
+                    ⏳ Generando respuesta...
+                </div>
+
+                <section class="featured-products">
+                    <div class="container">
+
+                        <div class="aiResult" id="descripcion">
+                         
+                        </div>
+                        <br>
+                        <div class="products-grid" id="aiResult">
+                            <!-- Productos cargados dinámicamente -->
+                        </div>
+                    </div>
+                </section>
+
+
+            </div>
+        </div>
+    </section>
+
+
+    <footer class="footer">
+        <div class="container footer-content">
+            <div class="footer-section">
+                <h3>MarketPro</h3>
+                <p>Tu plataforma de compra y venta favorita</p>
+            </div>
+            <div class="footer-section">
+                <h4>Enlaces Rápidos</h4>
+                <a href="marketplace.html">Inicio</a>
+                <a href="categories.html">Categorías</a>
+                <a href="purchases.html">Mis Compras</a>
+            </div>
+            <div class="footer-section">
+                <h4>Soporte</h4>
+                <a href="#">Centro de Ayuda</a>
+                <a href="#">Contacto</a>
+                <a href="#">Términos y Condiciones</a>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2025 MarketPro. Todos los derechos reservados.</p>
+        </div>
+    </footer>
+
+    <script src="./js/script.js"></script>
+    <script src="./js/ia.js"></script>
+    <script>
+        // Verificar si el usuario está logueado
+        document.addEventListener('DOMContentLoaded', function () {
+            const currentUser = checkAuth(); // De script.js
+
+            if (!currentUser) {
+                return;
+            }
+
+            // Cargar categorías y productos
+            loadCategories();
+            loadProducts();
+
+            // Configurar logout
+            document.getElementById('logoutBtn').addEventListener('click', function (e) {
+                e.preventDefault();
+                logout(); // De script.js
+            });
+        });
+
+        // Cargar categorías
+        function loadCategories() {
+            const categories = [
+                { name: "Tecnología", icon: "📱", id: "Tecnología" },
+                { name: "Ropa", icon: "👕", id: "Ropa" },
+                { name: "Hogar", icon: "🏠", id: "Hogar" },
+                { name: "Juguetes", icon: "🎮", id: "Juguetes" },
+                { name: "Libros", icon: "📚", id: "Libros" },
+                { name: "Deportes", icon: "⚽", id: "Deportes" },
+                { name: "Artesanías", icon: "🖼️", id: "Artesanías" },
+                { name: "Vehículos", icon: "🚗", id: "Vehículos" }
+            ];
+
+            const categoriesGrid = document.getElementById('categoriesGrid');
+            categoriesGrid.innerHTML = categories.map(category => `
+                <div class="category-card" onclick="window.location.href='categories.html?category=${category.id}'">
+                    <div class="category-icon">${category.icon}</div>
+                    <h3>${category.name}</h3>
+                </div>
+            `).join('');
+        }
+
+        // Cargar productos destacados
+        function loadProducts() {
+            const products = JSON.parse(localStorage.getItem('products')) || [];
+            const productsGrid = document.getElementById('productsGrid');
+
+            // Mostrar solo 6 productos destacados
+            const featuredProducts = products.slice(0, 6);
+
+            if (featuredProducts.length === 0) {
+                productsGrid.innerHTML = '<p>No hay productos disponibles</p>';
+            } else {
+                productsGrid.innerHTML = featuredProducts.map(product => `
+                    <div class="product-card">
+                        <div class="product-image">
+                            ${product.image.startsWith('data:image') ?
+                        `<img src="${product.image}" alt="${product.name}" style="width:100%; height:200px; object-fit: cover;">` :
+                        `<div style="font-size: 60px; display: flex; align-items: center; justify-content: center; height: 200px;">${product.image}</div>`}
+                        </div>
+                        <div class="product-info">
+                            <h3 class="product-title">${product.name}</h3>
+                            <p class="product-description">${product.description}</p>
+                            <p class="product-seller">Vendedor: ${product.seller}</p>
+                            <p class="product-price">$${product.price}</p>
+                            <button class="add-to-cart" onclick="addToCart(${product.id})">Agregar al Carrito</button>
+                            <button class="btn-primary" onclick="buyNow(${product.id})" style="margin-top: 10px; width: 100%;">Comprar Ahora</button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        // Función para agregar al carrito
+        function addToCart(productId) {
+            const cartCount = document.querySelector('.cart-count');
+            let count = parseInt(cartCount.textContent) || 0;
+            cartCount.textContent = count + 1;
+
+            showNotification('Producto agregado al carrito', 'success');
+        }
+
+        // Función para comprar ahora
+        function buyNow(productId) {
+            const products = JSON.parse(localStorage.getItem('products')) || [];
+            const product = products.find(p => p.id === productId);
+
+            if (product) {
+                const success = addPurchase(product); // De script.js
+                if (success) {
+                    showNotification('¡Compra realizada con éxito!', 'success');
+                    // Redirigir a la página de compras después de un breve delay
+                    setTimeout(() => {
+                        window.location.href = 'purchases.html';
+                    }, 1500);
+                } else {
+                    showNotification('Error al realizar la compra', 'error');
+                }
+            }
+        }
+    </script>
+</body>
+
+</html>

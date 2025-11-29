@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mis Compras - MarketPro</title>
+    <link rel="stylesheet" href="./css/marketplace.css">
+    <style>
+        .purchases-container {
+            padding: 60px 0;
+            background: #f8f9fa;
+            min-height: 70vh;
+        }
+        
+        .purchase-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .purchase-info h3 {
+            margin-bottom: 10px;
+            color: #2c3e50;
+        }
+        
+        .purchase-info p {
+            margin: 5px 0;
+            color: #7f8c8d;
+        }
+        
+        .purchase-status {
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        
+        .status-completed {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #7f8c8d;
+        }
+        
+        .empty-state p {
+            margin-bottom: 20px;
+        }
+        
+        .btn-primary {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <div class="logo">
+                <h1>MarketPro</h1>
+            </div>
+            <nav class="nav">
+                <a href="marketplace.html" class="nav-link">Inicio</a>
+                <a href="categories.html" class="nav-link">Categorías</a>
+                <a href="purchases.html" class="nav-link active">Mis Compras</a>
+         
+            </nav>
+            <div class="header-actions">
+                <div class="search-bar">
+                    <input type="text" placeholder="Buscar productos...">
+                    <button class="search-btn">Buscar</button>
+                </div>
+                <div class="user-menu dropdown">
+                    <button class="dropdown-btn">Mi Cuenta</button>
+                    <div class="dropdown-content">
+                        <a href="profile.html">Perfil</a>
+                        <a href="#" id="logoutBtn">Cerrar Sesión</a>
+                    </div>
+                </div>
+                <div class="cart">
+                    <span>🛒</span>
+                    <span class="cart-count">0</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <section class="purchases-container">
+        <div class="container">
+            <h2>Mis Compras</h2>
+            <div id="purchasesList">
+                <!-- Las compras se cargarán aquí dinámicamente -->
+            </div>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <div class="container footer-content">
+            <div class="footer-section">
+                <h3>MarketPro</h3>
+                <p>Tu plataforma de compra y venta favorita</p>
+            </div>
+            <div class="footer-section">
+                <h4>Enlaces Rápidos</h4>
+                <a href="marketplace.html">Inicio</a>
+                <a href="categories.html">Categorías</a>
+                <a href="purchases.html">Mis Compras</a>
+            </div>
+            <div class="footer-section">
+                <h4>Soporte</h4>
+                <a href="#">Centro de Ayuda</a>
+                <a href="#">Contacto</a>
+                <a href="#">Términos y Condiciones</a>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2025 MarketPro. Todos los derechos reservados.</p>
+        </div>
+    </footer>
+
+    <script src="./js/script.js"></script>
+    <script>
+        // Verificar si el usuario está logueado
+        document.addEventListener('DOMContentLoaded', function() {
+            const currentUser = checkAuth(); // De script.js
+            
+            if (!currentUser) {
+                return;
+            }
+            
+            // Configurar logout
+            document.getElementById('logoutBtn').addEventListener('click', function(e) {
+                e.preventDefault();
+                logout(); // De script.js
+            });
+            
+            // Cargar compras del usuario
+            loadUserPurchases();
+        });
+        
+        // Cargar compras del usuario
+        function loadUserPurchases() {
+            const purchases = getUserPurchases(); // De script.js
+            const purchasesList = document.getElementById('purchasesList');
+            
+            if (purchases.length === 0) {
+                purchasesList.innerHTML = `
+                    <div class="empty-state">
+                        <p>Aún no has realizado ninguna compra</p>
+                        <a href="categories.html" class="btn-primary">Explorar Productos</a>
+                    </div>
+                `;
+            } else {
+                purchasesList.innerHTML = purchases.map(purchase => `
+                    <div class="purchase-card">
+                        <div class="purchase-info">
+                            <h3>${purchase.productName}</h3>
+                            <p><strong>Precio:</strong> $${purchase.price}</p>
+                            <p><strong>Fecha de compra:</strong> ${purchase.purchaseDate}</p>
+                        </div>
+                        <div class="purchase-status status-${purchase.status.toLowerCase().replace(' ', '-')}">
+                            ${purchase.status}
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+    </script>
+</body>
+</html>

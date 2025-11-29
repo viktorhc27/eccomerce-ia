@@ -1,0 +1,122 @@
+body {
+    font-family: Arial, sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    margin: 0;
+    background-color: #eaf1f7; /* Color de fondo suave */
+}
+
+.product-container {
+    background-color: #fff;
+    padding: 30px 40px;
+    border-radius: 12px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+    width: 90%;
+    max-width: 600px; /* Un poco más grande para el formulario */
+}
+
+h1 {
+    color: #34495e; /* Título oscuro y profesional */
+    text-align: center;
+    margin-bottom: 30px;
+    border-bottom: 2px solid #ecf0f1;
+    padding-bottom: 15px;
+}
+
+.form-group {
+    margin-bottom: 20px;
+    text-align: left;
+}
+
+.form-row {
+    display: flex;
+    gap: 20px;
+    margin-bottom: 20px;
+}
+
+.form-row .form-group {
+    flex: 1; /* Distribuye el precio y categoría uniformemente */
+    margin-bottom: 0;
+}
+
+label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: bold;
+    color: #333;
+}
+
+input[type="text"],
+input[type="number"],
+textarea,
+select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #bdc3c7;
+    border-radius: 6px;
+    box-sizing: border-box;
+    transition: border-color 0.3s;
+}
+
+input[type="text"]:focus,
+input[type="number"]:focus,
+textarea:focus,
+select:focus {
+    border-color: #3498db; /* Borde azul al enfocar */
+    outline: none;
+}
+
+/* Estilos específicos para la subida de imagen */
+.image-upload-area {
+    padding: 20px;
+    border: 2px dashed #aeb6bf;
+    border-radius: 8px;
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+#productImage {
+    margin-top: 10px;
+    padding: 0;
+    border: none;
+}
+
+#imagePreview {
+    max-width: 100%;
+    height: auto;
+    margin-top: 20px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    object-fit: cover; /* Asegura que la imagen se vea bien */
+}
+
+.hidden {
+    display: none !important;
+}
+
+#message {
+    font-weight: bold;
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+/* Estilo del botón de guardar */
+.submit-btn {
+    width: 100%;
+    padding: 15px;
+    background-color: #2ecc71; /* Verde para acción de guardar */
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-size: 18px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background-color 0.3s, transform 0.1s;
+}
+
+.submit-btn:hover {
+    background-color: #27ae60;
+    transform: translateY(-1px);
+}
